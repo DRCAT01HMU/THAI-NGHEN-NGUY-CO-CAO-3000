@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Y Khoa - Thai Nghén Nguy Cơ Cao</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+
+        /* Watermark */
+        body::after {
+            content: "TEAMDRCAT";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 8rem;
+            color: rgba(30, 58, 138, 0.05);
+            font-weight: 700;
+            z-index: -1;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        .quiz-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            margin-bottom: 0.75rem;
+        }
+
+        .option-label:hover {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        
+        input[type="radio"]:checked + .option-label {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+            font-weight: 600;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        
+        .btn-secondary {
+            background-color: #4b5563;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: #374151;
+        }
+
+        /* Result Styles */
+        .correct-answer {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            position: relative;
+        }
+        .correct-answer::after {
+            content: '✔ Đáp án đúng';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #16a34a;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .wrong-answer {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            position: relative;
+        }
+        .wrong-answer::after {
+            content: '✘ Lựa chọn của bạn';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #dc2626;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .explanation {
+            background-color: #e0f2fe;
+            border-left: 4px solid #0ea5e9;
+            padding: 1rem;
+            margin-top: 1.25rem;
+            border-radius: 8px;
+            color: #0c4a6e;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+    <div id="quiz-container" class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-blue-800 flex items-center justify-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7z m0 4a1 1 0 100 2h6a1 1 0 100-2H7z m0 4a1 1 0 100 2h4a1 1 0 100-2H7z" clip-rule="evenodd" />
+                </svg>
+                <span>ÔN TẬP CÙNG TEAMDRCAT</span>
+            </h1>
+            <p class="text-slate-600 mt-2">Bài trắc nghiệm: Thai Nghén Nguy Cơ Cao</p>
+        </header>
+
+        <!-- Results Display -->
+        <div id="results-container" class="hidden quiz-card p-6 sm:p-8 text-center mb-8">
+            <h2 class="text-2xl font-bold mb-2">Hoàn thành bài trắc nghiệm!</h2>
+            <p id="score" class="text-xl text-slate-700"></p>
+        </div>
+        
+        <!-- Questions will be inserted here by JavaScript -->
+        <div id="questions-wrapper" class="space-y-6"></div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 text-center space-x-4">
+            <button id="submit-btn" class="btn-primary font-bold py-3 px-8 rounded-full shadow-lg transform hover:scale-105 transition-transform">
+                Nộp bài
+            </button>
+            <button id="retry-btn" class="hidden btn-secondary font-bold py-3 px-8 rounded-full shadow-lg transform hover:scale-105 transition-transform">
+                Làm lại
+            </button>
+        </div>
+        
+        <footer class="text-center mt-12">
+            <p class="font-bold text-slate-700">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Raw data with explanations
+            const quizDataText = `
+                Nếu trọng lượng mẹ > 85 kg trước khi mang thai, cần phải tầm soát bệnh lý nào sau đây:|Hội chứng Down.|@Đái tháo đường.|Thiếu máu.|Thiếu folic acid.|Viêm thận.||Mẹ thừa cân, béo phì là yếu tố nguy cơ cao của đái tháo đường thai kỳ. Tầm soát sớm giúp kiểm soát đường huyết, phòng ngừa biến chứng cho cả mẹ và bé.
+                Ở người đa sản (sanh > 4 lần) thì nguy cơ hàng đầu cần phải nghĩ đến là:|@Băng huyết sau sanh.|Ngôi thai bất thường|Hội chứng tiền sản giật.|Chuyển dạ diễn tiến chậm.|Bất thường nhiễm sắc thể.||Việc sinh nhiều lần làm tử cung bị giãn, khả năng co hồi sau sinh kém, dẫn đến nguy cơ cao bị đờ tử cung và băng huyết sau sinh.
+                Cận lâm sàng nào sau đây không nhất thiết phải thực hiện như một xét nghiệm thường quy trong chăm sóc tiền thai?|Xét nghiệm huyết thanh học tầm soát giang mai.|@α-foeto protein/huyết thanh mẹ.|Nồng độ hemoglobin.|Nhóm máu.|Tổng phân tích nước tiểu.||Xét nghiệm α-fetoprotein (AFP) thường được thực hiện ở quý 2 (tuần 15-20) để tầm soát dị tật ống thần kinh, không phải xét nghiệm thường quy trong lần khám tiền thai đầu tiên.
+                Những yếu tố sau đây làm tăng nguy cơ bệnh lý chu sinh, ngoại trừ:|Tình trạng kinh tế xã hội thấp.|Tuổi mẹ thấp (dưới 20 tuổi).|Hút thuốc lá nhiều.|Nghiện rượu.|@Tập thể dục.||Tập thể dục phù hợp trong thai kỳ mang lại nhiều lợi ích, giúp giảm nguy cơ bệnh lý chu sinh, chứ không làm tăng nguy cơ.
+                Những dấu hiệu nào người thầy thuốc cần tư vấn để bệnh nhân biết khi có thai ngoại trừ:|Cảm thấy cử động thai giảm.|Nhức đầu dữ dội hoặc hoa mắt.|Nôn liên tục.|Sốt hoặc rét run.|@Nếp rạn thành bụng nhiều, đỏ.||Nếp rạn da là một hiện tượng sinh lý bình thường khi mang thai do da bị kéo căng, không phải là dấu hiệu nguy hiểm cần can thiệp y tế.
+                Xét nghiệm nào cần phải làm thường xuyên trong khi có thai:|@Tổng phân tích nước.|Các yếu tố đông máu.|Chức năng gan, thận.|Phiến đồ âm đạo-cổ tử cung.|Soi tươi khí hư âm đạo.||Tổng phân tích nước tiểu giúp tầm soát sớm nhiễm trùng tiểu, tiền sản giật (qua protein niệu), và đái tháo đường thai kỳ (qua đường niệu).
+                Tuổi nào dưới đây là yếu tố nguy cơ khi mang thai:|@Dưới 18 tuổi|20 tuổi|25 tuổi|30 tuổi|34 tuổi||Mang thai ở tuổi vị thành niên (dưới 18 tuổi) đi kèm với nhiều nguy cơ như sinh non, thai nhẹ cân, tiền sản giật và các vấn đề tâm lý xã hội.
+                Thai nghén được gọi là thiếu máu khi:|Hb <7gr|Hb < 8 gr|Hb < 9 gr|@Hb < 10gr|Hb <11gr.||Theo WHO, thiếu máu trong thai kỳ là khi Hemoglobin (Hb) < 11 g/dL, nhưng tại Việt Nam, ngưỡng 10 g/dL thường được dùng để can thiệp.
+                Tìm câu trả lời sai: mẹ bị bệnh tim mạch khi mang thai hậu quả có thể là:|Thai kém phát triển.|Nguy cơ đẻ non, sẩy thai|@Rau tiền đạo|Nguy cơ trẻ bị tim bẩm sinh|Mẹ bị suy tim, phù phổi cấp, tử vong mẹ tăng.||Bệnh tim mạch của mẹ ảnh hưởng tuần hoàn tử cung-nhau, nhưng không phải là nguyên nhân trực tiếp gây ra rau tiền đạo (tình trạng rau bám thấp).
+                Tìm câu trả lời đúng: Nhau bong non:|@Đe doạ đến tính mạng của thai nhi và thai phụ.|Thường xuất hiện vào 3 tháng đầu của thai kỳ.|Thường làm cho thai nhi bị dị dạng.|Thường làm cho thai kém phát triển|Me dễ bị phù phổi cấp(OAP)||Nhau bong non là một cấp cứu sản khoa, gây chảy máu ồ ạt và thiếu oxy cấp tính, đe dọa nghiêm trọng tính mạng của cả mẹ và thai nhi.
+                Bánh nhau xơ hoá: tìm câu trả lời sai:|Rau xơ hoá hay gặp trong nhiễm độc thai nghén|Gặp trong thiểu năng nội tiết,|Bánh nhau kém phát triển,|@Là nguyên nhân gây đa ối.|làm cho thai kém phát triển, chết lưu hoặc đẻ non.||Bánh nhau xơ hoá là dấu hiệu lão hoá, làm giảm trao đổi chất, dẫn đến thai kém phát triển và thiểu ối, không phải đa ối.
+                Tìm câu trả lời sai về viêm âm đạo, viêm cổ tử cung khi mang thai:|Gây viêm màng ối.|Gây rỉ ối hoặc ối vỡ non|@Là nguyên nhân gây nhau tiền đạo.|Làm thai nhi bị nhiễm khuẩn|Thai phụ đôi khi phải mổ cắt tử cung ở những thể nhiễm trùng nặng.||Viêm nhiễm đường sinh dục dưới có thể gây vỡ ối non, nhiễm trùng ối, nhưng không phải là nguyên nhân gây ra rau tiền đạo.
+                Chọn câu trả lời đúng nhất trong đa ối cấp:|Thai phát triển đến đủ tháng|@Thai thường dị dạng.|Thai thường già tháng.|Thai thường non tháng.|Thai suy trường diễn.||Đa ối cấp thường liên quan đến các dị dạng của thai nhi, nhất là về hệ thần kinh (thai vô sọ) hoặc hệ tiêu hóa (hẹp thực quản).
+                Trong các nguyên nhân TNNCC dưới đây thì nguyên nhân nào không phải là nguyên nhân thuộc phía mẹ:|Có tiền sử sản khoa nặng nề|Có bệnh nội khoa ảnh hưởng toàn thân|@Có yếu tố bất đồng nhóm máu mẹ-con|Có bệnh ung thư||Bất đồng nhóm máu mẹ-con (hệ Rh) là vấn đề miễn dịch giữa mẹ và thai, thuộc về yếu tố của thai nhi, không phải bệnh lý của mẹ.
+                Chọn câu đúng nhất khi nói về các nguyên nhân thuộc phần phụ của thai trong TNNCC:|Các trường hợp rau bám bất thường|Các trường hợp rau bong bất thường|Các trường hợp có dây rau quấn cổ.|@Các trường hợp sa dây rau||Sa dây rốn là một cấp cứu sản khoa, trong đó dây rốn bị chèn ép, làm gián đoạn tuần hoàn máu đến thai, có thể gây suy thai cấp và tử vong.
+                Trong nhóm nguyên nhân TNNCC thuộc phần phụ của thai, nguyên nhân nào dễ gây ra biến cố cấp tính cao nhất cho thai trong chuyển dạ:|Do bánh rau|@Do dây rau|Do màng ối|Do nước ối||Các bất thường về dây rốn như sa dây rốn, dây rốn thắt nút có thể gây ra suy thai cấp tính một cách đột ngột trong chuyển dạ.
+                Trong khai thác tiền sử sản khoa để phát hiện TNNCC dưới đây, yếu tố nào theo bạn không cần thiết:|Số lần mang thai và các biến cố đã xảy ra.|Số lần đẻ và các can thiệp liên quan.|@Số con trai hoặc gái đã có và khoảng cách sinh|Số con sống và tình trạng sức khoẻ của chúng.||Số con trai hay gái không phải là yếu tố tiên lượng nguy cơ sản khoa. Quan trọng hơn là số lần mang thai, số con sống và các biến cố trước đó.
+                Trong thăm khám lâm sàng nhằm phát hiện TNNCC, thăm khám nào dưới đây không cần thiết thực hiện cho mọi trường hợp thai nghén:|Khám toàn trạng|Khám sản|Khám tuần hoàn, hô hấp|@Khám mắt và soi đáy mắt||Soi đáy mắt chỉ được chỉ định khi nghi ngờ có tổn thương do tăng huyết áp nặng, tiền sản giật, hoặc đái tháo đường, không phải thăm khám thường quy.
+                Trong các xét nghiệm để đánh giá và xác định TNNCC dưới đây xét nghiệm nào hiện nay ít được sử dụng nhất:|Siêu âm bằng hình ảnh|Test co TC thăm dò tim thai.|@XQ|Soi ối||Chụp X-quang có nguy cơ phơi nhiễm tia xạ cho thai nhi nên hiện nay rất hiếm khi được sử dụng, thay vào đó là siêu âm an toàn và chính xác hơn.
+                Xét nghiệm nào dưới đây bắt buộc làm cho mọi thai nghén khi vào viện:|Monitoring theo dõi tim thai, cơn co.|Test co TC thăm dò tim thai.|@Nước tiểu toàn bộ|Sinh hoá máu.||Tổng phân tích nước tiểu là xét nghiệm đơn giản, rẻ tiền nhưng cung cấp nhiều thông tin sàng lọc quan trọng như tiền sản giật, đái tháo đường, nhiễm trùng tiểu.
+                Sản phụ khoẻ mạnh, 28 tuổi, cao 144cm, tuổi thai 40 tuần đang nằm theo dõi ở phòng chờ đẻ tại bệnh viện chuyên khoa sản, chuyển dạ đang ở pha tích cực, ngôi chỏm cao, trọng lượng thai trung bình, tim thai tốt, ối bình thường.Theo bạn xử trí nào dưới đây là không cần thiết đối với trường hợp trên:|Nằm nghỉ tại giường tư thế nghiêng trái|@Cho mẹ thở o xy và tiêm Glucoza ưu trương TMC.|Theo dõi tim thai, cơn co trên monitoring.|Bấm ối làm nghiệm pháp lọt.||Thở oxy và truyền glucose chỉ cần thiết khi có dấu hiệu suy thai hoặc mẹ kiệt sức, không phải là can thiệp thường quy trong chuyển dạ bình thường.
+                Để dự phòng nhằm hạn chế TNNCC và các tai biến của TNNCC, theo bạn trang bị nào dưới đây không cần có ở tuyến cơ sở:|Máy đo huyết áp, dụng cụ nghe tim thai, cân, thước dây…|@Dụng cụ soi ối|Biểu đồ phát triển thai.|Phương tiện định tính Protein niệu.||Soi ối là thủ thuật xâm lấn, cần chuyên môn cao, thường chỉ thực hiện ở tuyến chuyên khoa khi có nghi ngờ suy thai, không cần thiết ở tuyến cơ sở.
+                Trong các phương tiện cần có tại tuyến chuyên khoa dưới đây, phương tiến nào chỉ có ý nghĩa dự báo nguy cơ của thai:|Siêu âm hình ảnh|Điện tâm đồ|Xq|@Soi ối.||Soi ối để quan sát màu sắc nước ối (ví dụ: có phân su) là một dấu hiệu gián tiếp, chỉ có giá trị dự báo khả năng thai bị suy, không phải chẩn đoán xác định.
+                Trường hợp thai 28 tuần đã được xác định là TNNCC theo bạn lịch hẹn khám nào dưới đây là đúng nhất:|1 tuần 1 lần|@2 tuần 1 lần|3 tuần 1 lần|4 tuần 1 lần.||Với thai nghén nguy cơ cao, cần theo dõi sát hơn. Lịch khám mỗi 2 tuần một lần là hợp lý để phát hiện và can thiệp kịp thời các biến chứng.
+                Những trường hợp chuyển dạ có thể theo dõi để đẻ tại tuyến y tế cơ sở là:|Con so > 35 tuổi.|@Con rạ lần 2 tiền sử đẻ thường|Cổ tử cung có sẹo sơ chai.|Con rạ lần 5.||Sản phụ con rạ lần 2, tiền sử sinh thường, không có yếu tố nguy cơ khác được xem là cuộc chuyển dạ nguy cơ thấp, có thể theo dõi tại tuyến cơ sở.
+                Phần mềm đường sinh dục của mẹ có đặc điểm sau đây sẽ gây đẻ khó, NGOẠI TRỪ:|Âm đạo có vách ngăn dọc hay ngang.|Âm đạo hẹp bẩm sinh.|Âm đạo có sẹo do phẫu thuật tạo hình.|@CTC có tổn thương viêm lộ tuyến||Viêm lộ tuyến cổ tử cung là tình trạng lành tính, không làm thay đổi cấu trúc hay độ co giãn của cổ tử cung, do đó không phải nguyên nhân gây đẻ khó.
+                Khi mang thai, tử cung dị dạng gây ra các trường hợp sau đây, NGOẠI TRỪ:|Ngôi thai bất thường.|@Gây dị dạng thai nhi.|Sinh non.|Rau tiền đạo||Tử cung dị dạng ảnh hưởng đến sự phát triển của thai và vị trí rau bám, nhưng không phải là nguyên nhân trực tiếp gây ra dị dạng cho bản thân thai nhi.
+                Bệnh nội khoa của mẹ gây nguy cơ khi mang thai: Chọn câu trả lời đúng:|Thương hàn.|Viêm loét dạ dày|@Viêm thận mãn tính|Viêm đại tràng mãn tính||Viêm thận mạn tính là bệnh lý nghiêm trọng. Khi mang thai, gánh nặng cho thận tăng lên, có thể làm bệnh nặng hơn, dẫn đến tăng huyết áp, suy thận.
+                Chỉ định mổ lấy thai tuyệt đối cho trường hợp nào sau đây:|Mẹ có sẹo mổ chửa ngoài tử cung ở đoạn eo.|Mẹ có sẹo mổ khâu thủng tử cung.|@Tiền sử mổ lấy thai 2 lần.|Mẹ có sẹo mổ u nang buồng trứng.||Tiền sử mổ lấy thai 2 lần làm tăng nguy cơ nứt, vỡ tử cung trong chuyển dạ. Do đó, mổ lấy thai chủ động ở lần thứ ba là chỉ định tuyệt đối.
+                Sản phụ 16 tuổi, có thai lần đầu, thai 26 tuần. Vào viện khám vì đau bụng. Sau thăm khám thấy có cơn co tử cung: Xử trí nào dưới đây là đúng nhất:|@Cho bệnh nhân vào nằm viện ngay.|Cho bệnh nhân đơn thuốc về nhà điều trị ngoại trú.|Đo cơn co tử cung trên Monitoring|Siêu âm thai.||Sản phụ 16 tuổi, thai 26 tuần có cơn co tử cung là trường hợp dọa sinh non trên thai nghén nguy cơ cao. Cần nhập viện ngay để theo dõi và điều trị.
+                Gọi là thai nghén có nguy cơ khi mẹ mang thai ở độ tuổi:|22 - 24.|25 - 28.|29 - 30.|@35 - 40.||Mang thai khi lớn tuổi (từ 35 trở lên) làm tăng nguy cơ mắc cao huyết áp, đái tháo đường, cũng như tăng nguy cơ bất thường nhiễm sắc thể ở thai nhi.
+                Gọi là thai nghén có nguy cơ khi số lần đẻ là:|2 lần|3 lần.|@ 4 lần.|1 lần||Đẻ nhiều lần (đa sản, từ lần thứ 4 trở đi) làm tử cung yếu đi, tăng nguy cơ băng huyết sau sinh, rau tiền đạo, và các tai biến khác.
+                Trường hợp sau gây thai nghén có nguy cơ, NGOẠI TRỪ:|Điều kiện kinh tế thấp kém|Mẹ nghiện rượu thuốc lá.|Tiền sử đẻ khó|@Tiền sử gia đình có người đẻ khó||Tiền sử gia đình có người đẻ khó không phải là yếu tố nguy cơ trực tiếp cho sản phụ, vì nguyên nhân có thể không mang tính di truyền.
+                Để phát hiện yếu tố nguy cơ cần làm những việc sau, NGOẠI TRỪ:|Phải đo khung xương chậu|Đo chiều cao tử cung vòng bụng|@Tiêm phòng uốn ván|Nghe tim thai||Tiêm phòng uốn ván là một biện pháp dự phòng quan trọng, nhưng nó là hành động phòng bệnh, không phải là phương pháp thăm khám để phát hiện yếu tố nguy cơ.
+                Để phát hiện yếu tố nguy cơ cần phải làm những việc sau, NGOẠI TRỪ:|Tổ chức mạng lưới y tế rộng khắp.|Trang bị đủ các phương tiện thăm khám.|Quản lý thai nghén tốt, phát hiện ngay yếu tố nguy cơ trong mỗi lần khám.|@Chỉ cần khám 3 lần cho một lần mang thai||Việc khám thai chỉ 3 lần là không đủ để theo dõi toàn diện. Lịch khám thai chuẩn cần nhiều lần hơn, đặc biệt là vào những tháng cuối.
+                Các nguy cơ thường gặp ở các thai phụ dưới 18 tuổi, ngoại trừ:|@Thai quá ngày sinh.|Sanh non.|Thai kém phát triển trong tử cung.|Hội chứng tiền sản giật-sản giật.|Thường hay đi kèm với các bệnh lý lây lan qua đường tình dục.||Thai phụ trẻ tuổi thường có nguy cơ sinh non cao hơn. Thai quá ngày sinh (già tháng) ít gặp hơn ở nhóm đối tượng này.
+                Nguy cơ nào say đây tăng rõ rệt nhất theo tuổi của người mẹ:|Cao huyết áp.|Ngôi bất thường.|@Hội chứng Down.|Đa thai.|Tăng nguy cơ phải sanh mổ.||Nguy cơ thai nhi mắc hội chứng Down (Trisomy 21), tăng lên đáng kể theo tuổi của người mẹ, nhất là sau 35 tuổi.
+                Yếu tố nào sau đây không được coi là yếu tố nguy cơ trong thai nghén:|Tiền căn bị thai ngoài tử cung.|Có xuất huyết bất thường trong 3 tháng đầu thai kỳ.|Nồng độ hemoglobin < 10g/Dl.|@Con so.|Đa sản.||Mang thai con so (lần đầu) được xem là một tình trạng sinh lý bình thường, không phải là một yếu tố nguy cơ bệnh lý, trừ khi đi kèm các yếu tố khác.
+                Việc tầm soát dị dạng thai bằng siêu âm nên được thực hiện trong khoảng thời gian nào?|@12-14 tuần vô kinh.|16-18 tuần vô kinh.|20-22 tuần vô kinh.|24-26 tuần vô kinh.|28-30 tuần vô kinh.||Thời điểm 12-14 tuần là 'thời điểm vàng' để siêu âm đo độ mờ da gáy, một chỉ số quan trọng để sàng lọc sớm nguy cơ mắc hội chứng Down.
+                Tình huống nào sau đây không bắt buộc phải thử đường huyết trong thai kỳ:|Tiền căn gia đình có người bị đái tháo đường.|Cân nặng > 85kg.|Đa ối.|@Đa thai.|Tiền căn thai to > 4kg.||Đa thai làm tăng gánh nặng cho cơ thể mẹ nhưng không phải là một chỉ định bắt buộc phải tầm soát đái tháo đường, trừ khi có các yếu tố nguy cơ khác.
+                Khám thai ở tuần thứ 32 của thai kỳ, nếu bà mẹ khai thai máy ít thì việc ưu tiên cần làm là:|Thử đường huyết.|Kiểm soát lại sự tăng trưởng của bề cao tử cung.|Kiểm soát lại tăng trọng của thai phụ.|Siêu âm xác định lại ngôi thai.|@Làm NST (non-stress test).||Thai máy ít là một dấu hiệu cảnh báo sức khỏe thai nhi. Non-Stress Test (NST) là phương pháp hiệu quả để đánh giá nhanh đáp ứng của tim thai.
+                Dấu hiệu của suy tuần hoàn thai- rau trong chuyển dạ khi theo dõi trên monitoring:|DIP I|@DIP II|DIP biến đổi|Nhịp tim thai nhanh > 160 nhịp|Đường cơ bản nhịp tim thai 110 nhịp.||DIP II (nhịp giảm muộn) là nhịp tim thai giảm sau đỉnh cơn co. Đây là dấu hiệu đặc trưng của suy thai do thiếu oxy, phản ánh sự suy giảm chức năng bánh rau.
+                Biểu hiện nào dưới đây không phải là biểu hiện của doạ đẻ non:|Ra ít huyết âm đạo.|Ra nước ối ở âm đạo.|Cơn co tử cung không đều, nhẹ.|Cơn co tử cung có sự biến đổi của cổ tử cung.|@Ra khí hư âm đạo trắng đặc kèm ngứa||Ra khí hư trắng đặc kèm ngứa là triệu chứng điển hình của viêm âm đạo do nấm, không phải là dấu hiệu của doạ sinh non.
+                Hậu quả của bệnh basedow khi có thai, chọn câu sai:|Gây đẻ non|Làm thai suy dưỡng.|@Rau bong non|Nhiễm độc thai nghén.|Đối với mẹ làm tăng tỷ lệ tử vong.||Bệnh Basedow (cường giáp) có thể gây nhiều biến chứng như sinh non, thai suy dinh dưỡng, tiền sản giật, nhưng không phải là nguyên nhân trực tiếp gây rau bong non.
+                Chọn nguyên nhân do dây rau gây nguy cơ thấp nhất cho thai:|Khối u ở dây rau|Dây rau thắt nút|@Dây rau có chiều dài 30- 40cm.|Dây rau bị chèn ép,|Sa dây rau||Chiều dài dây rốn 30-40cm được coi là ngắn tương đối nhưng vẫn có thể cho một cuộc sinh bình thường, nguy cơ thấp hơn các bất thường khác.
+                Hãy chọn câu đúng nhất khi nói về nguyên nhân TNNCC về người mẹ:|Con so 35 tuổi|Con dạ 40 tuổi|Đẻ nhiều ≥ 2 lần|@Có sẹo mổ cũ tại tử cung||Vết mổ cũ trên tử cung tạo thành một điểm yếu, khi có cơn co chuyển dạ có thể gây nứt, vỡ tử cung, là một tai biến sản khoa cực kỳ nguy hiểm.
+                Các xét nghiệm để xác định và đánh giá TNNCC dưới đây xét nghiệm nào được làm không phải để đánh giá tình trạng thai nhi:|@Xét nghiệm máu bao gồm cả HIV và HBsAg|Theo dõi tim thai bằng Monitoring|Siêu âm thai bằng hình ảnh.|NST của thai trước đẻ.||Xét nghiệm máu của mẹ để sàng lọc HIV, HBsAg (viêm gan B) là để đánh giá bệnh lý của mẹ và phòng lây truyền, không phải để đánh giá sức khỏe thai nhi.
+                Sản phụ khoẻ mạnh, có thai 35 tuần vào khám tại cơ sở phát hiện ngôi ngược theo bạn xử trí nào tại cơ sở dưới đây là đúng nhất:|Hẹn khám lại sau 1 tuần.|@Tư vấn cho sản phụ sớm lên tuyến trên.|Gửi đi siêu âm.|Gửi đi chụp XQ thai để||Ngôi ngược ở tuần 35 là một trường hợp sinh khó, cần được tư vấn và quản lý ở tuyến trên, nơi có đủ điều kiện để phẫu thuật lấy thai nếu cần.
+                Tại tuyến chuyên khoa: chỉ định đình chỉ thai nghén nào dưới đây là không đúng cho TNNCC có tuổi thai 28 tuần:|Mẹ suy tim|Mẹ ung thư|Thai đã được xác định dị dạng|@Xác định có bất đồng nhóm máu mẹ-con||Bất đồng nhóm máu mẹ-con có thể được theo dõi và điều trị chứ không phải là chỉ định tuyệt đối phải đình chỉ thai nghén ở tuần 28.
+                Hãy chọn lịch hẹn nhập viện đúng nhất dưới đây cho sản phụ có sẹo mổ cũ ở tử cung:|Trước dự kiến sinh 5 tuần.|Trước dự kiến sinh 4 tuần|Trước dự kiến sinh 3 tuần|@Trước dự kiến sinh 2 tuần.||Nhập viện sớm trước 2 tuần giúp bác sĩ có thời gian theo dõi, đánh giá và lên kế hoạch sinh chủ động, giảm nguy cơ biến chứng cho sản phụ có vết mổ cũ.
+                Phù nề cổ tử cung do các nguyên nhân sau, NGOẠI TRỪ:|Cơn co tử cung mau mạnh.|@Ối vỡ sớm.|Sản phụ rặn sớm.|Thăm khám âm đạo nhiều lần.||Bản thân ối vỡ sớm không phải là nguyên nhân trực tiếp gây phù nề cổ tử cung. Phù nề thường do áp lực của ngôi thai khi sản phụ rặn sớm hoặc do thăm khám nhiều.
+                Khi chưa chuyển dạ vỡ tử cung hay xảy ra nhất ở trường hợp:|Mổ ngang đoạn dưới tử cung lấy thai.|Bóc nhân xơ tử cung.|@Mổ dọc thân tử cung lấy thai|Tiền sử mổ khâu lỗ thủng tử cung do nạo thai||Vết mổ dọc thân tử cung có nguy cơ vỡ cao nhất (4-9%) vì vết mổ đi qua phần cơ dày và co bóp mạnh của tử cung, có thể vỡ ngay cả khi chưa chuyển dạ.
+                Thai nghén có nguy cơ đẻ khó khi có những đặc điểm sau, NGOẠI TRỪ:|Ước thai 3600gam|Ngôi ngược|Mẹ cao 1 m40|@Rau bám thân tử cung.||Rau bám thân tử cung (nhóm 1, 2) là vị trí bám bình thường của bánh rau, không gây cản trở đường ra của thai và không phải là yếu tố gây đẻ khó.
+                Khi chuyển dạ, dấu hiệu gợi ý nhiều nhất đến khả năng bất cân xứng thai-khung chậu là:|Chuyển dạ kéo dài|Ngôi thai chưa lọt|@Dấu hiệu đầu chổm vệ|Cơn co tử cung cường tính||Dấu hiệu đầu chồm vệ (đầu thai nhô lên trên khớp vệ trong cơn co) cho thấy đầu thai không thể đi xuống, gợi ý mạnh mẽ về sự bất tương xứng đầu-chậu.
+                Với thai nhi có trọng lượng khoảng 3 - 3,5 Kg và đường kính lưỡng gai hông < 9cm. Xử trí phù hợp là:|Để chuyển dạ tự nhiên.|Làm nghiệm pháp lọt.|@Mổ lấy thai.|Đẻ bằng giác hút||Đường kính lưỡng gai hông < 9cm là dấu hiệu eo giữa hẹp. Với thai nhi cân nặng trung bình, nguy cơ kẹt lại rất cao, do đó mổ lấy thai là an toàn nhất.
+                Tiên lượng đúng nhất cho thai quá ngày sinh là:|@Suy thai khi có cơn co chuyển dạ.|Đẻ thường được vì thai nhỏ.|Lượng nước ối ít hơn bình thường|Cuôc chuyển dạ diễn biến bình thường.||Khi thai quá ngày, bánh rau bị lão hóa, giảm khả năng cung cấp oxy. Khi có cơn co chuyển dạ, nhu cầu oxy của thai tăng lên, dẫn đến nguy cơ suy thai cao.
+                Tiền sử bệnh sau đây là yếu tố nguy cơ cho lần thai sau, NGOẠI TRỪ:|Bệnh tim.|Viêm gan.|Bazedow.|@Thiếu máu do giun móc.||Thiếu máu do giun móc có thể điều trị khỏi hoàn toàn trước khi mang thai lần sau và không để lại di chứng, khác với các bệnh mạn tính khác.
+                Nguyên nhân nào thường gặp và gây tử vong cho mẹ cao nhất:|Tắc mạch phổi.|@Chảy máu.|Nhiễm trùng.|Suy tim.|Sản giật||Băng huyết sau sinh là nguyên nhân hàng đầu gây tử vong cho mẹ trong các tai biến sản khoa trên toàn thế giới cũng như tại Việt Nam.
+                Những yếu tố nào làm tăng tỷ lệ tử vong chu sinh, ngoại trừ:|Dị dạng bẩm sinh.|Trẻ nhẹ cân.|@Mẹ có u xơ tử cung|Mẹ lớn tuổi.|Tuổi mẹ < 16.||U xơ tử cung nếu có kích thước nhỏ và vị trí không ảnh hưởng thì thường không làm tăng đáng kể tỷ lệ tử vong chu sinh.
+                Nguyên nhân thường gặp nhất gây thai chết lưu ở ba tháng giữa, ngoại trừ:|Rối loạn nhiễm sắc thể.|Tử cung dị dạng.|Thai dị dạng.|Bệnh lupus ban đỏ.|@Thai mắc hội chứng Down||Hội chứng Down (Trisomy 21) thường gây sẩy thai ở ba tháng đầu hơn. Thai chết lưu ở ba tháng giữa thường liên quan đến các bất thường cấu trúc lớn.
+                Khi có thai, viêm gan do virus có thể gây các biến chứng, ngoại trừ:|Suy gan cấp|Chảy máu|Hôn mê|Suy thận cấp|@Phù phổi cấp||Viêm gan virus nặng có thể gây suy gan, rối loạn đông máu, hôn mê gan và suy thận cấp. Phù phổi cấp không phải là biến chứng điển hình của bệnh này.
+                Câu trả lời nào sau đây là sai về nhau tiền đạo:|Tiền sử dọa sảy trong ba tháng đầu|@Thường gặp ở thai phụ có thai con so|Gặp ở thai phụ có tiền sử nạo thai|Đa thai|Tiến sử mổ lấy thai||Rau tiền đạo thường gặp ở người có sẹo ở tử cung (mổ cũ, nạo hút nhiều lần) hoặc đa sản. Nó ít gặp hơn ở người mang thai con so.
+            `;
+
+            const questionsWrapper = document.getElementById('questions-wrapper');
+            const submitBtn = document.getElementById('submit-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            const resultsContainer = document.getElementById('results-container');
+            const scoreElement = document.getElementById('score');
+            
+            let quizQuestions = [];
+
+            function parseQuizData() {
+                const lines = quizDataText.trim().split('\n');
+                return lines.map(line => {
+                    const [questionData, explanation] = line.trim().split('||');
+                    const parts = questionData.split('|');
+                    const question = parts[0].trim();
+                    const options = parts.slice(1);
+                    const correctAnswerIndex = options.findIndex(opt => opt.startsWith('@'));
+                    
+                    const cleanedOptions = options.map(opt => opt.replace(/^@/, '').trim());
+
+                    return {
+                        question,
+                        options: cleanedOptions,
+                        answer: correctAnswerIndex,
+                        explanation: explanation ? explanation.trim() : `Đáp án đúng là "${cleanedOptions[correctAnswerIndex]}".`
+                    };
+                });
+            }
+
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+
+            function buildQuiz() {
+                questionsWrapper.innerHTML = '';
+                shuffleArray(quizQuestions);
+
+                quizQuestions.forEach((q, index) => {
+                    const questionCard = document.createElement('div');
+                    questionCard.className = 'quiz-card p-6 sm:p-8';
+                    questionCard.id = `question-${index}`;
+
+                    const questionText = document.createElement('p');
+                    questionText.className = 'text-lg font-semibold mb-4';
+                    questionText.textContent = `Câu ${index + 1}: ${q.question}`;
+                    questionCard.appendChild(questionText);
+
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'options';
+                    q.options.forEach((option, optionIndex) => {
+                        const optionId = `q${index}-opt${optionIndex}`;
+                        
+                        const radioInput = document.createElement('input');
+                        radioInput.type = 'radio';
+                        radioInput.id = optionId;
+                        radioInput.name = `question${index}`;
+                        radioInput.value = optionIndex;
+                        optionsDiv.appendChild(radioInput);
+
+                        const optionLabel = document.createElement('label');
+                        optionLabel.className = 'option-label';
+                        optionLabel.htmlFor = optionId;
+                        optionLabel.textContent = option;
+                        optionsDiv.appendChild(optionLabel);
+                    });
+
+                    questionCard.appendChild(optionsDiv);
+                    const explanationDiv = document.createElement('div');
+                    explanationDiv.id = `explanation-${index}`;
+                    explanationDiv.className = 'explanation hidden';
+                    questionCard.appendChild(explanationDiv);
+                    
+                    questionsWrapper.appendChild(questionCard);
+                });
+            }
+
+            function handleSubmit() {
+                let score = 0;
+                
+                quizQuestions.forEach((q, index) => {
+                    const questionCard = document.getElementById(`question-${index}`);
+                    const selectedOption = questionCard.querySelector(`input[name="question${index}"]:checked`);
+                    const optionsLabels = questionCard.querySelectorAll('.option-label');
+                    const explanationDiv = document.getElementById(`explanation-${index}`);
+                    
+                    // Disable all inputs
+                    questionCard.querySelectorAll('input[type="radio"]').forEach(input => {
+                        input.disabled = true;
+                    });
+
+                    const correctAnswerLabel = optionsLabels[q.answer];
+                    correctAnswerLabel.classList.add('correct-answer');
+                    
+                    if (selectedOption) {
+                        const userAnswer = parseInt(selectedOption.value);
+                        if (userAnswer === q.answer) {
+                            score++;
+                        } else {
+                            const userAnswerLabel = optionsLabels[userAnswer];
+                            if(userAnswerLabel) userAnswerLabel.classList.add('wrong-answer');
+                        }
+                    }
+
+                    explanationDiv.textContent = `💡 Giải thích: ${q.explanation}`;
+                    explanationDiv.classList.remove('hidden');
+                });
+                
+                scoreElement.textContent = `Bạn đã trả lời đúng ${score} trên ${quizQuestions.length} câu.`;
+                resultsContainer.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                retryBtn.classList.remove('hidden');
+                
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function handleRetry() {
+                resultsContainer.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                retryBtn.classList.add('hidden');
+                buildQuiz();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Initialization
+            quizQuestions = parseQuizData();
+            buildQuiz();
+
+            submitBtn.addEventListener('click', handleSubmit);
+            retryBtn.addEventListener('click', handleRetry);
+        });
+    </script>
+</body>
+</html>
+
